@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title} + ' · 全球自然美景'">用户列表</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: linear-gradient(135deg,#071a14 0%,#0b2920 48%,#0b2633 100%); background-attachment: fixed; min-height: 100vh; color: #fff; }
+        header { background: rgba(15,15,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 20px; font-weight: bold; color: #4CAF50; }
+        nav a { color: #ccc; text-decoration: none; margin-left: 24px; font-size: 14px; }
+        nav a:hover { color: #4CAF50; }
+        .wrap { max-width: 1000px; margin: 40px auto; padding: 0 40px; }
+        .back { color: #4CAF50; text-decoration: none; font-size: 14px; }
+        h1 { margin: 18px 0 6px; font-size: 28px; }
+        .subtitle { color: #888; margin-bottom: 22px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+        .tabs a { color: #bbb; text-decoration: none; padding: 9px 18px; border-radius: 8px; background: #1a1a2e; font-size: 14px; }
+        .tabs a.active, .tabs a:hover { background: #4CAF5044; color: #4CAF50; }
+        .grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+        .user-card { background: #1a1a2e; border-radius: 12px; padding: 22px; display: flex; align-items: center; gap: 16px; }
+        .avatar { width: 58px; height: 58px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg,#4CAF50,#14513c); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+        .user-info { flex: 1; min-width: 0; }
+        .username { font-size: 17px; margin-bottom: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .meta { color: #777; font-size: 12px; }
+        .follow-btn { border: 1px solid #4CAF50; background: #4CAF50; color: #fff; border-radius: 7px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+        .follow-btn.followed { background: transparent; color: #aaa; border-color: #555; }
+        .empty { text-align: center; padding: 70px 20px; color: #777; }
+        .empty a { color: #4CAF50; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">全球自然美景</div>
+    <nav>
+        <a href="/">首页</a>
+        <a href="/explore">探索</a>
+        <a href="/albums">相册</a>
+        <a href="/user/profile">我的主页</a>
+        <a href="/auth/logout">退出</a>
+    </nav>
+</header>
+<div class="wrap">
+    <a class="back" href="/user/profile">返回我的主页</a>
+    <h1 th:text="${title}">用户列表</h1>
+    <p class="subtitle" th:text="${subtitle}">关注其他用户</p>
+    <div class="tabs">
+        <a href="/user/discover" th:classappend="${active == 'discover'} ? 'active'">发现用户</a>
+        <a href="/user/following" th:classappend="${active == 'following'} ? 'active'">我的关注</a>
+        <a href="/user/followers" th:classappend="${active == 'followers'} ? 'active'">我的粉丝</a>
+    </div>
+    <div class="grid" th:if="${userCards != null and userCards.size() > 0}">
+        <div class="user-card" th:each="card : ${userCards}">
+            <div class="avatar" th:text="${card.user.username.substring(0,1).toUpperCase()}">U</div>
+            <div class="user-info">
+                <div class="username" th:text="${card.user.username}">用户名</div>
+                <div class="meta">
+                    <span th:text="${card.followingCount} + ' 关注'">0 关注</span>
+                    <span> · </span>
+                    <span th:text="${card.followerCount} + ' 粉丝'">0 粉丝</span>
+                </div>
+            </div>
+            <form method="post" th:action="@{/user/{id}/follow(id=${card.user.id},from=${active})}">
+                <button type="submit" class="follow-btn" th:classappend="${card.followed} ? 'followed'" th:text="${card.followed} ? '取消关注' : '关注'">关注</button>
+            </form>
+        </div>
+    </div>
+    <div class="empty" th:if="${userCards == null or userCards.size() == 0}">
+        <span th:text="${emptyText}">暂无用户</span>
+        <span th:if="${active != 'discover'}">，去<a href="/user/discover">发现用户</a>看看吧。</span>
+    </div>
+</div>
+</body>
+</html>
